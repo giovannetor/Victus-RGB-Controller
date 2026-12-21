@@ -1,0 +1,16 @@
+# Roadmap
+
+Each version requires tests, documented limitations and a changelog entry. Hardware acceptance must be reported by the owner, never fabricated.
+
+| Version | Scope | Acceptance |
+|---|---|---|
+| 0.1 | SDK discovery, diagnostics, static CLI, fake backend | Windows build, mock tests, explicit red/blue physical test, clear unsupported-device errors |
+| 0.2 | Effect engine: rainbow, breathing, pulse, fade | deterministic fake-clock tests; live mode gated on documented persistence/endurance evidence and bounded owner-approved testing |
+| 0.3 | WPF UI | responsive color picker, preview, diagnostics, stop control; no implicit writes |
+| 0.4 | Profiles and effect editor | versioned JSON, validation, atomic saves, import/export |
+| 0.5 | Tray and startup | opt-in startup, single instance, suspend/resume handling, no automatic live effects by default |
+| 0.6 | Audio sync | local audio analysis, explicit opt-in, no recordings, same safety gate |
+| 0.7 | Screen sync | local sampling, opt-in, no screenshot retention |
+| 0.8 | Sensor sync | temperature/battery sources, missing-data fallback |
+| 0.9 | Compatibility | evidence-based model/SDK matrix, no blind hardware probing |
+| 1.0 | Release | installer, uninstall, docs, licenses, reproducible Windows build, hardware acceptance |
