@@ -11,7 +11,37 @@ namespace Victus
         public string Command, Path;
         public bool Mock;
         public Color? Color;
-        public const string Usage = "Victus.Cli help | info | diagnose | set R G B  [--mock | --sdk DLL_PATH]";
+        public Animation Animation;
+        public const string Usage = "Victus.Cli help | info | diagnose | set R G B  [--mock | --sdk DLL_PATH]\n" +
+            "Victus.Cli preview rainbow [seconds]\n" +
+            "Victus.Cli preview breathing|pulse R G B [seconds]\n" +
+            "Victus.Cli preview fade R G B R G B [seconds]\n" +
+            "Preview is mock-only, 1 to 30 seconds (default 4). Ctrl+C stops.";
+
+        static Color ParseColor(string[] args, int i)
+        {
+            return System.Drawing.Color.FromArgb(Channel(args[i]), Channel(args[i+1]), Channel(args[i+2]));
+        }
+
+        static Animation ParseAnimation(string[] args)
+        {
+            if (args.Length < 2) throw Invalid();
+            Effect effect;
+            switch (args[1])
+            {
+                case "rainbow": effect = Effect.Rainbow; break;
+                case "breathing": effect = Effect.Breathing; break;
+                case "pulse": effect = Effect.Pulse; break;
+                case "fade": effect = Effect.Fade; break;
+                default: throw Invalid();
+            }
+            int count = effect == Effect.Rainbow ? 2 : effect == Effect.Fade ? 8 : 5;
+            if (args.Length != count && args.Length != count + 1) throw Invalid();
+            int seconds = args.Length == count ? 4 : Channel(args[count]);
+            if (seconds < 1 || seconds > 30) throw Invalid();
+            return new Animation(effect, count >= 5 ? ParseColor(args, 2) : System.Drawing.Color.Empty,
+                count == 8 ? ParseColor(args, 5) : System.Drawing.Color.Empty, seconds);
+        }
 
         static Problem Invalid() { return new Problem(Error.Usage, Usage + " (RGB decimal 0..255)"); }
 
@@ -35,11 +65,15 @@ namespace Victus
                     if (args.Length != 1) throw Invalid();
                     o.Command = "help";
                     return o;
+                case "preview":
+                    o.Mock = true;
+                    o.Animation = ParseAnimation(args);
+                    return o;
                 case "info":
                 case "diagnose": break;
                 case "set":
                     if (args.Length < 4) throw Invalid();
-                    o.Color = System.Drawing.Color.FromArgb(Channel(args[1]), Channel(args[2]), Channel(args[3]));
+                    o.Color = ParseColor(args, 1);
                     index = 4;
                     break;
                 default: throw Invalid();
@@ -69,6 +103,7 @@ namespace Victus
             {
                 var o = Options.Parse(args);
                 if (o.Command == "help") { Console.WriteLine(Options.Usage); return 0; }
+                if (o.Animation != null) return PreviewConsole.Play(o.Animation);
                 string mode = o.Mock ? "Mock" : "HP";
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "VictusRGB");
@@ -88,7 +123,7 @@ namespace Victus
                     Console.WriteLine("Supported={0} Keyboard={1}", info.Supported, info.Keyboard);
                     if (o.Command == "diagnose")
                     {
-                        Console.WriteLine("Source={0} Compatible={1} Effects=disabled",
+                        Console.WriteLine("Source={0} Compatible={1} LiveEffects=disabled",
                             o.Mock ? "mock" : o.Path == null ? "package" : "override", info.Compatible);
                         if (info.Supported) Console.WriteLine("On={0} LightBarSupport={1}", info.On, info.LightBar);
                     }

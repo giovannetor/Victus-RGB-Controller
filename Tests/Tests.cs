@@ -45,6 +45,74 @@ static class Tests
         throw new Exception("Expected " + error);
     }
 
+    static void TestEffects()
+    {
+        Func<string, Animation> parse = s => Options.Parse(("preview " + s).Split(' ')).Animation;
+        var rainbow = parse("rainbow 6");
+        var breath = parse("breathing 200 100 50");
+        var pulse = parse("pulse 255 0 0");
+        var fade = parse("fade 255 0 0 0 0 255 2");
+        Test("rainbow wheel", () => {
+            var colors = new[] { Color.Red, Color.Yellow, Color.Lime, Color.Cyan, Color.Blue, Color.Magenta, Color.Red };
+            for (int i = 0; i < colors.Length; i++)
+                Check(rainbow.Sample(i * 1000).ToArgb() == colors[i].ToArgb());
+        });
+        Test("breathing symmetry", () => {
+            Check(breath.Sample(0).R == 0 && breath.Sample(4000).R == 0);
+            Check(breath.Sample(1000) == breath.Sample(3000) && breath.Sample(1000).R == 100);
+            Check(breath.Sample(2000) == Color.FromArgb(200, 100, 50));
+        });
+        Test("pulse and rest", () => Check(pulse.Sample(0).R == 0 && pulse.Sample(1000).R == 255 &&
+            pulse.Sample(1500).R == 128 && pulse.Sample(2000).R == 0 && pulse.Sample(3500).R == 0));
+        Test("fade endpoints and midpoint", () => Check(fade.Sample(0).R == 255 &&
+            fade.Sample(1000) == Color.FromArgb(128, 0, 128) && fade.Sample(long.MaxValue).B == 255));
+        foreach (string input in new[] { "rainbow 0", "rainbow 31", "rainbow --live", "rainbow --sdk path",
+            "rainbow --mock", "fade 0 1 2", "breathing 256 0 0", "pulse -1 0 0", "unknown", "rainbow 1.5" })
+            Test("reject " + input, () => Expect(Error.Usage, () => parse(input)));
+
+        foreach (Animation animation in new[] { rainbow, breath, pulse, fade })
+        {
+            Test("fake clock duration " + animation.DurationMs, () => {
+                long time = 0;
+                var mock = new MockLighting();
+                var player = new Preview(animation, mock, () => time);
+                Check(player.Tick() == animation.Sample(0));
+                Check(player.Tick() == null && mock.Calls == 1);
+                time = animation.DurationMs / 4;
+                Check(player.Tick() == animation.Sample(time) && mock.Calls == 2);
+                time = animation.DurationMs + 300;
+                player.Tick();
+                Check(player.Finished && mock.Calls == 3 && mock.Last.All(c => c == animation.Sample(time)));
+                Check(player.Tick() == null && mock.Calls == 3);
+            });
+        }
+        Test("cancel", () => {
+            var player = new Preview(fade, new MockLighting(), () => 0);
+            player.Stop();
+            Check(player.Tick() == null);
+        });
+        Test("deduplicate final black", () => {
+            long time = 2500;
+            var mock = new MockLighting();
+            var player = new Preview(pulse, mock, () => time);
+            player.Tick();
+            time = 4000;
+            Check(player.Tick() == null && player.Finished && mock.Calls == 1);
+        });
+        Test("no retries", () => {
+            var mock = new MockLighting { Result = false };
+            var player = new Preview(fade, mock, () => 0);
+            Expect(Error.Refused, () => player.Tick());
+            Check(player.Finished && player.Tick() == null && mock.Calls == 1);
+        });
+        Test("preview never opens HP", () => {
+            bool opened = false;
+            int rc = Program.Execute(new[] { "preview", "rainbow", "1" },
+                path => { opened = true; throw new Exception(); });
+            Check(rc == 0 && !opened);
+        });
+    }
+
     static int Main()
     {
         string id = Guid.NewGuid().ToString("N");
@@ -61,6 +129,7 @@ static class Tests
             Test("reflection on stub", () => Check(adapter.Query().Compatible && adapter.Set(new Color[4])));
             Omen.OmenFourZoneLighting.Stub.Fail = true;
             Test("vendor exception text", () => Expect(Error.Failure, () => adapter.Query()));
+            TestEffects();
             var roots = new[] { root };
             Test("missing package", () => Expect(Error.Missing, () => Discovery.Select(roots, null)));
             Test("missing override", () => Expect(Error.Missing, () => Discovery.Open(dll)));

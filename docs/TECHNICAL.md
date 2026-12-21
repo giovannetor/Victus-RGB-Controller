@@ -30,3 +30,11 @@ The CLI holds a named global mutex during discovery, queries and any write. A co
 Local diagnostics discovered and bound the installed SDK. IsLightingSupported printed a management access-denied exception and returned false. The adapter recognizes the reviewed SDK's exception message and reports an error without logging the vendor trace. Silent false results remain ambiguous. The owner subsequently confirmed successful CLI diagnostics and visible red and blue on the reference laptop. Minimum privileges remain unknown. See the [animation safety review](ANIMATION_SAFETY.md).
 
 Local builds used Framework64 v4.0.30319 MSBuild 4.8 with TargetFrameworkRootPath pointing to the extracted build directory of Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3 from NuGet. The machine lacked the targeting pack and dotnet SDK. The README describes the standard developer setup.
+
+## 0.2 effect engine
+
+Core/Animation.cs samples a single finite timeline from elapsed milliseconds. Rainbow traverses six equal hue segments. Breathing scales the RGB channels by a squared sine. Pulse peaks at one quarter of the duration and rests at black for the second half. Fade interpolates RGB channels linearly and clamps at the final color. Channel scaling does not invoke brightness controls.
+
+Preview accepts only the sealed MockLighting backend and an elapsed-time function. It drops duplicate RGB values, skips missed samples, stops on cancellation or rejection, and never queues retries. The CLI returns through PreviewConsole before SDK discovery or static controller setup. It samples a Stopwatch approximately every 50 ms for screen rendering only. The first and last samples use the endpoints. Slow terminals can skip intermediate frames. No preview timing is a hardware recommendation.
+
+Fake-clock tests cover all effects, skipped time, duplicate suppression and stop behavior. A CLI integration test supplies an SDK factory that fails if called. The physical static controller and HP adapter are unchanged.
