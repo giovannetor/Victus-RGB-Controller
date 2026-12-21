@@ -40,3 +40,6 @@ The CLI compares the five top-level package files with the SHA-256 fingerprints 
 ## Decision and follow-up
 
 Keep all animations simulated. If needed, compare a foreground terminal probe with this snapshot using the same settings. If availability changes, record the context without assuming the cause. The [safety criteria](ANIMATION_SAFETY.md) still apply to every physical interface. Neither availability nor the existence of native symbols removes the need for HP guidance on supported use and persistence.
+
+## Follow-up
+A [separate foreground-window study](OMEN_PRIORITY_STUDY.md) subsequently observed availability for the active GUI process. The CLI results above remain specific to their original process context.

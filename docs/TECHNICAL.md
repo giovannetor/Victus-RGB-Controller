@@ -41,3 +41,6 @@ Fake-clock tests cover all effects, skipped time, duplicate suppression and stop
 
 ## 0.2.1 diagnostics
 See the [static OMEN review](OMEN_RUNTIME_REVIEW.md) and [Windows observations](DIAGNOSTICS_0.2.1.md). Advanced commands exit before the ordinary HP controller opens. WindowsLighting resolves WinRT through .NET Framework reflection with an eight-second wait per async request. NativeReview reads package files without loading native code. Automated tests use synthetic files, fake sampling and parser checks. The OS and vendor observations are separate local checks.
+
+## Post-0.2.1 priority study
+The [driver and priority study](OMEN_PRIORITY_STUDY.md) found foreground availability in a separate GUI probe. The physical response and persistence questions remain open.

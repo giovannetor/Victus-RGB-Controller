@@ -79,3 +79,6 @@ Record keyboard type, SDK version, privilege level, exit codes and observed colo
 RGB channels accept decimal integers 0 through 255. Logs go to stderr with UTC time, exit code and total elapsed milliseconds. No automatic log files. Exit codes are 0 success, 2 syntax, 3 missing SDK, 4 ambiguous SDK, 5 invalid SDK, 6 unsupported, 7 busy or cooldown, 8 duplicate, 9 cancelled or refused, 10 runtime or SDK error.
 
 See [technical evidence](docs/TECHNICAL.md), [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [agent instructions](AGENTS.md).
+
+## Windows lighting follow-up
+A temporary foreground window obtained LampArray availability with OMEN running. No physical colors were sent in that experiment. See the [driver and priority study](docs/OMEN_PRIORITY_STUDY.md). Live animations remain disabled.
