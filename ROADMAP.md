@@ -14,3 +14,6 @@ Each version requires tests, documented limitations and a changelog entry. Hardw
 | 0.8 | Sensor sync | temperature/battery sources, missing-data fallback |
 | 0.9 | Compatibility | evidence-based model/SDK matrix, no blind hardware probing |
 | 1.0 | Release | installer, uninstall, docs, licenses, reproducible Windows build, hardware acceptance |
+
+## Current checkpoint
+0.1 implemented. Local Windows Debug and Release builds and 31 hardware-free tests passed in both configurations. Read-only HP diagnostics encountered access denied. Owner diagnostics and physical red/blue acceptance remain open. No 0.2 implementation authorized.

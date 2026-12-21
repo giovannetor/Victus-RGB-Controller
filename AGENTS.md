@@ -4,3 +4,6 @@ Read README, ROADMAP and docs/TECHNICAL.md before changes. Work on one requested
 For v0.1 create a .NET Framework 4.8 x64 solution with Core, HP adapter, CLI and tests. Use reflection against locally installed SDK, not a bundled DLL. Support explicit path override, reject missing/ambiguous SDKs, validate signatures and capability. Diagnostics must not write colors. Static set must be explicit, validate RGB, serialize writes, report false/exception as failure. Do not implement brightness writes until semantics verified. Test fake backend, invalid input, missing SDK and error handling. Add Windows CI with no hardware access. Document exact build and usage commands.
 
 Safety: no raw WMI/EC/firmware commands, no driver modifications, no continuous hardware writes until persistence and safe rate are established. Effect previews may use fake backend only until then. No proprietary binaries, private logs, machine names or serial numbers in git. No automatic service changes. Do not invent compatibility or benchmarks. Ask owner for physical acceptance when needed.
+
+## 0.1 maintenance
+Keep CLI acceptance pending until the owner reports red and blue. Run both x64 configurations and the standalone mock suite per README. Review any new HP binary offline before changing the digest. Preserve the interactive confirmation and never put physical commands in CI.

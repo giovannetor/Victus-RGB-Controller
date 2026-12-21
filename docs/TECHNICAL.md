@@ -16,3 +16,17 @@ Persistence and write endurance, sustained safe rate, privileges required, brigh
 
 ## Architecture
 Core: RGB value, effect math, backend interface, serialized scheduler, fake backend. HP adapter: locate installed package, validate expected assembly/type/signatures, query capability, explicit one-shot write with four equal colors. CLI: diagnostics and explicit static set. WPF: view models and UI, no hardware calls on UI thread. One writer across processes, cancellation, bounded queue (latest desired color), deduplication, stop on error, no automatic retries, no hardware writes in CI. Never silently elevate or change services. Log timings and errors without personal identifiers.
+
+## 0.1 implementation and evidence
+
+The architecture above includes future work. Version 0.1 uses Core for the interface, mock and one-shot controller, Hp for package lookup and reflection, Cli for parsing, confirmation and logging, and Tests for hardware-free checks. There is no queue, effect engine, WPF or profile storage yet.
+
+Windows PowerShell queries AD2F1837.OMENLightStudio for the current user, filtering publisher ID v10z8vjag6ke6. The LightStudio-ui and nested LightStudioHelper copies on the reference installation were byte-identical. Prefer the primary copy in that case. Reject differing copies or multiple candidates unless an explicit file is supplied. The unsigned managed assembly version is 1.0.0.1. Only SHA-256 BCC6691FA3914FC281272A29346927D4F7F0E0DDC98510694B111496E2F00F74 is accepted, even with an override. Load the checked byte array and resolve mscorlib, System.Management and System.Drawing from the framework. Updates require a fresh review.
+
+Reflection-only IL inspection showed SetZoneColors checks for four entries, obtains an existing buffer, sleeps briefly, replaces four RGB triplets and submits the buffer through the SDK's management helper. Managed IL does not establish where the device stores that data. SetBrightness forwards a byte without proving a safe range. SetFnF4Status calls the brightness setter with fixed values. Neither establishes a validated power contract. No private method was invoked. Keep the endurance gate closed.
+
+The CLI holds a named global mutex during discovery, queries and any write. A contending request fails immediately. Each physical set requires interactive YES. Per-user files under %LOCALAPPDATA%\VictusRGB contain the last attempt's UTC ticks and ARGB value, separate for mock and HP. The controller records attempts before writing, rejects repeats of the last color within 30 seconds and enforces a five-second minimum between attempts. These are conservative software guards. They do not establish safe hardware rates or coordinate unrelated programs. The SDK may block synchronously. No retries.
+
+Local diagnostics discovered and bound the installed SDK. IsLightingSupported printed a management access-denied exception and returned false. The adapter recognizes the reviewed SDK's exception message and reports an error without logging the vendor trace. Silent false results remain ambiguous. Required privileges and successful CLI writes still need owner verification.
+
+Local builds used Framework64 v4.0.30319 MSBuild 4.8 with TargetFrameworkRootPath pointing to the extracted build directory of Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3 from NuGet. The machine lacked the targeting pack and dotnet SDK. The README describes the standard developer setup.
