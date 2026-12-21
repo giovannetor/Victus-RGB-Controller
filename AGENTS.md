@@ -6,4 +6,4 @@ For v0.1 create a .NET Framework 4.8 x64 solution with Core, HP adapter, CLI and
 Safety: no raw WMI/EC/firmware commands, no driver modifications, no continuous hardware writes until persistence and safe rate are established. Effect previews may use fake backend only until then. No proprietary binaries, private logs, machine names or serial numbers in git. No automatic service changes. Do not invent compatibility or benchmarks. Ask owner for physical acceptance when needed.
 
 ## 0.1 maintenance
-Keep CLI acceptance pending until the owner reports red and blue. Run both x64 configurations and the standalone mock suite per README. Review any new HP binary offline before changing the digest. Preserve the interactive confirmation and never put physical commands in CI.
+The owner accepted 0.1 including red and blue. Keep 0.2 previews mock-only under docs/ANIMATION_SAFETY.md. Run both x64 configurations and the standalone mock suite per README. Review any new HP binary offline before changing the digest. Preserve the interactive confirmation and never put physical commands in CI.

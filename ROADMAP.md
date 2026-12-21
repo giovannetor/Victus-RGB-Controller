@@ -16,4 +16,4 @@ Each version requires tests, documented limitations and a changelog entry. Hardw
 | 1.0 | Release | installer, uninstall, docs, licenses, reproducible Windows build, hardware acceptance |
 
 ## Current checkpoint
-0.1 implemented. Local Windows Debug and Release builds and 31 hardware-free tests passed in both configurations. Read-only HP diagnostics encountered access denied. Owner diagnostics and physical red/blue acceptance remain open. No 0.2 implementation authorized.
+0.1 implemented. Local Windows Debug and Release builds and 31 hardware-free tests passed in both configurations. Read-only HP diagnostics encountered access denied. The owner subsequently confirmed diagnostics and physical red/blue acceptance. 0.2 is authorized for mock effects only under the current safety evidence.

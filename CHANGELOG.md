@@ -1,6 +1,7 @@
 # Changelog
 
-## 0.1.0 (unreleased, acceptance pending)
+## 0.1.0 (accepted)
+- Owner confirmed CLI diagnostics and physical red and blue on the reference Victus.
 - Added x64 framework solution, guarded CLI, HP SDK discovery and mock tests.
 - Added Windows CI and manual acceptance steps. Local HP query encountered access denied.
 - Kept physical effects, brightness and power controls disabled.

@@ -2,7 +2,7 @@
 
 Experimental Windows x64 controller for HP Victus keyboard lighting. Independent project, unaffiliated with HP. MIT covers original code only. Install OMEN Light Studio separately. No HP libraries are distributed.
 
-**0.1 is ready for manual acceptance testing. Physical acceptance is pending.** Earlier experiments verified static colors on a Victus 15-fa2xxx (BM1M3EA#ABZ) running Windows 11. The CLI currently accepts only the reviewed Light Studio 1.0.72.0 DLL and OneZoneWithNumpad. Local read-only testing reached the SDK but encountered access denied. Windows 10 and other models remain unverified.
+**0.1 passed physical acceptance.** The owner confirmed diagnostics and red and blue on the reference laptop. Earlier experiments verified static colors on a Victus 15-fa2xxx (BM1M3EA#ABZ) running Windows 11. The CLI currently accepts only the reviewed Light Studio 1.0.72.0 DLL and OneZoneWithNumpad. Local read-only testing reached the SDK but encountered access denied. Windows 10 and other models remain unverified.
 
 ## Build and test
 
