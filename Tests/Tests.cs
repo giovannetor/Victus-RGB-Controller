@@ -1,0 +1,131 @@
+using System;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Victus;
+
+namespace Omen.OmenFourZoneLighting
+{
+    public enum KeyboardType { OneZoneWithNumpad }
+    public static class Stub
+    {
+        public static bool Fail;
+        public static bool IsLightingSupported()
+        {
+            if (Fail) Console.WriteLine("SDK exception: synthetic");
+            return !Fail;
+        }
+        public static KeyboardType GetKeyboardType() { return KeyboardType.OneZoneWithNumpad; }
+        public static bool IsTurnOn() { return true; }
+        public static bool GetLightBarSupport() { return false; }
+        public static bool SetZoneColors(Color[] colors) { return colors.Length == 4; }
+    }
+}
+
+static class Tests
+{
+    static int passed;
+    static void Check(bool ok)
+    {
+        if (!ok) throw new Exception("Assertion failed");
+    }
+
+    static void Test(string name, Action run)
+    {
+        run();
+        Console.WriteLine("PASS " + name);
+        passed++;
+    }
+
+    static void Expect(Error error, Action run)
+    {
+        try { run(); }
+        catch (Problem p) { if (p.Code == error) return; throw; }
+        throw new Exception("Expected " + error);
+    }
+
+    static int Main()
+    {
+        string id = Guid.NewGuid().ToString("N");
+        string root = Path.Combine(Path.GetTempPath(), id);
+        string ui = Path.Combine(root, "LightStudio-ui");
+        string helper = Path.Combine(ui, "LightStudioHelper");
+        string dll = Path.Combine(ui, Discovery.FileName);
+        string second = Path.Combine(helper, Discovery.FileName);
+        Directory.CreateDirectory(helper);
+        try
+        {
+            Test("signature mismatch", () => Expect(Error.InvalidSdk, () => new HpLighting(typeof(Tests))));
+            var adapter = new HpLighting(typeof(Omen.OmenFourZoneLighting.Stub));
+            Test("reflection on stub", () => Check(adapter.Query().Compatible && adapter.Set(new Color[4])));
+            Omen.OmenFourZoneLighting.Stub.Fail = true;
+            Test("vendor exception text", () => Expect(Error.Failure, () => adapter.Query()));
+            var roots = new[] { root };
+            Test("missing package", () => Expect(Error.Missing, () => Discovery.Select(roots, null)));
+            Test("missing override", () => Expect(Error.Missing, () => Discovery.Open(dll)));
+            File.WriteAllText(dll, "dummy");
+            Test("primary discovery", () => Check(Discovery.Select(roots, null) == dll));
+            Test("reject unknown bytes", () => Expect(Error.InvalidSdk, () => Discovery.Open(dll)));
+            File.Copy(dll, second);
+            Test("identical helper", () => Check(Discovery.Select(roots, null) == dll));
+            File.WriteAllText(second, "different");
+            Test("ambiguous", () => Expect(Error.Ambiguous, () => Discovery.Select(roots, null)));
+            Test("override", () => Check(Discovery.Select(roots, second) == second));
+            Test("help", () => Check(Options.Parse(new string[0]).Command == "help"));
+            Test("parse color", () => {
+                var o = Options.Parse("set 255 0 42 --mock".Split(' '));
+                Check(o.Mock && o.Color.Value == Color.FromArgb(255, 0, 42));
+            });
+            Test("parse sdk", () => Check(Options.Parse(new[] { "info", "--sdk", dll }).Path == dll));
+            foreach (string input in new[] { "set -1 0 0", "set 0 256 0", "set 0 0 x", "set 0 1",
+                "set 1 2 3 extra", "info --sdk", "diagnose --mock --sdk path", "rainbow" })
+                Test(input, () => Expect(Error.Usage, () => Options.Parse(input.Split(' '))));
+
+            var mock = new MockLighting();
+            DateTime clock = DateTime.UtcNow;
+            string state = Path.Combine(root, "attempt");
+            var gate = new Controller(id, state, () => clock);
+            Action<Color?> request = color => gate.Run(() => mock, color, info => {});
+            Test("read only", () => { request(null); Check(mock.Calls == 0 && !File.Exists(state)); });
+            mock.Info.Supported = false;
+            Test("unsupported", () => Expect(Error.Unsupported, () => request(Color.Red)));
+            mock.Info.Supported = true;
+            mock.Info.Keyboard = "Rgb";
+            Test("unexpected keyboard", () => Expect(Error.Unsupported, () => request(Color.Red)));
+            mock.Info.Keyboard = "OneZoneWithNumpad";
+            Test("four equal slots", () => {
+                request(Color.Red);
+                Check(mock.Calls == 1 && mock.Last.Length == 4 && mock.Last.All(c => c == Color.Red));
+            });
+            Test("deduplicate across instances", () => Expect(Error.Duplicate, () =>
+                new Controller(id, state, () => clock).Run(() => mock, Color.Red, i => {})));
+            Test("throttle", () => Expect(Error.Busy, () => request(Color.Blue)));
+            clock = clock.AddSeconds(6);
+            mock.Result = false;
+            Test("false stops without retry", () => {
+                Expect(Error.Refused, () => request(Color.Blue));
+                Check(mock.Calls == 2);
+            });
+            Test("exception mapped", () => Check(Program.Execute(new[] { "diagnose" },
+                path => { throw new IOException(); }) == (int)Error.Failure));
+            Test("mock bypasses SDK", () => Check(Program.Execute(new[] { "diagnose", "--mock" },
+                path => { throw new Exception(); }) == 0));
+            Test("concurrent request", () => {
+                Exception caught = null;
+                gate.Run(() => mock, null, info => {
+                    var thread = new Thread(() => {
+                        try { request(Color.Blue); } catch (Exception ex) { caught = ex; }
+                    });
+                    thread.Start();
+                    Check(thread.Join(3000));
+                });
+                Check(caught is Problem && ((Problem)caught).Code == Error.Busy && mock.Calls == 2);
+            });
+            Console.WriteLine("{0} tests passed", passed);
+            return 0;
+        }
+        catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+        finally { Directory.Delete(root, true); }
+    }
+}

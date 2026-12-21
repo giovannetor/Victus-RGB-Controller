@@ -1,0 +1,19 @@
+name: Windows build and mock tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        config: [Debug, Release]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - run: msbuild Victus.sln /p:Platform=x64 /p:Configuration=${{ matrix.config }} /warnAsError
+      - run: .\Tests\bin\${{ matrix.config }}\Victus.Tests.exe
+      - run: .\Cli\bin\${{ matrix.config }}\Victus.Cli.exe diagnose --mock

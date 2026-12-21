@@ -1,0 +1,30 @@
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{85DF0083-566C-4D05-A400-37C7F09AF383}</ProjectGuid>
+    <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
+    <PlatformTarget>x64</PlatformTarget>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Victus.Tests</AssemblyName>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)' == 'Release'">true</Optimize>
+    <DebugType Condition="'$(Configuration)' == 'Debug'">full</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Compile Include="*.cs" />
+    <Compile Include="..\Version.cs"><Link>Version.cs</Link></Compile>
+    <ProjectReference Include="..\Core\Core.csproj">
+      <Project>{85DF0080-566C-4D05-A400-37C7F09AF383}</Project><Name>Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Hp\Hp.csproj">
+      <Project>{85DF0081-566C-4D05-A400-37C7F09AF383}</Project><Name>Hp</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Cli\Cli.csproj">
+      <Project>{85DF0082-566C-4D05-A400-37C7F09AF383}</Project><Name>Cli</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
