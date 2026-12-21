@@ -125,7 +125,7 @@ namespace Victus
         {
             log("Windows Dynamic Lighting. LiveEffects=disabled");
             log("GlobalAmbientLightingHint=" + GlobalHint());
-            foreach (string name in new[] { "LightStudio-background", "LightStudio-ui", "LightStudioHelper", "OMENCommandCenter" })
+            foreach (string name in new[] { "LightStudio-ui", "OMENCommandCenter" })
             {
                 var processes = Process.GetProcessesByName(name);
                 log(name + " running=" + (processes.Length > 0));
@@ -133,6 +133,7 @@ namespace Victus
             }
             Type lamp, device;
             var devices = Enumerate(out lamp, out device);
+            log(ControllerReport(devices.Length == 1 ? (string)device.GetProperty("Id").GetValue(devices[0]) : null));
             log("Interfaces=" + devices.Length);
             foreach (object item in devices.Take(16))
                 log("InterfaceVID:PID=" + Model((string)device.GetProperty("Id").GetValue(item)));

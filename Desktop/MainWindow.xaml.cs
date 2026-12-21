@@ -33,6 +33,13 @@ namespace Victus
                 test.Switch(true);
                 if (test.frames.IsEnabled || test.Apply.IsEnabled || test.session != null ||
                     test.Keyboard.Children.Count < 90 || test.Hex.Text != "#00CAFF") return 2;
+                if (test.Restart.Visibility != Visibility.Collapsed || !test.Diagnostics.IsEnabled) return 3;
+                test.TrackAccess(false);
+                test.TrackAccess(true);
+                test.TrackAccess(false);
+                if (test.grants != 1 || test.samples != 3 || test.changes != 2) return 4;
+                test.Switch(false);
+                if (test.samples != 0 || test.ready) return 5;
                 return 0;
             }
             if (args.Length > 0) return 2;
@@ -42,6 +49,7 @@ namespace Victus
         public MainWindow(bool offline)
         {
             InitializeComponent();
+            InitDiagnostics(offline);
             InitPreview();
             HP.Click += (s,e) => Switch(false);
             Lamp.Click += (s,e) => Switch(true);
@@ -60,7 +68,7 @@ namespace Victus
             };
             Word.TextChanged += (s,e) => Send.IsEnabled = confirming && Word.Text == "YES";
             Send.Click += (s,e) => {
-                if (!confirming || Word.Text != "YES" || !IsActive || !ready || busy || polling) return;
+                if (!confirming || Word.Text != "YES" || !ForegroundActive || !ready || busy || polling) return;
                 Disarm();
                 Execute(true);
             };
@@ -69,7 +77,7 @@ namespace Victus
             Activated += (s,e) => { RefreshControls(); Poll(); };
             Deactivated += (s,e) => {
                 if (request != null) request.Cancel();
-                if (windows) ready = false;
+                if (windows) { ready = false; ShowLive(); }
                 Disarm();
                 if (session != null) State(false, "Paused", "Return to this window to check availability.");
             };
@@ -82,9 +90,8 @@ namespace Victus
             Closed += (s,e) => {
                 closed = true;
                 if (request != null) request.Cancel();
-                monitor.Stop();
+                ForgetSession();
                 frames.Stop();
-                session = null;
             };
             Switch(false);
             if (!offline) ContentRendered += OnFirstRender;
@@ -98,8 +105,8 @@ namespace Victus
 
         void Switch(bool useWindows)
         {
-            monitor.Stop();
-            session = null;
+            ForgetSession();
+            offerRestart = false;
             windows = useWindows;
             HP.Background = Paint(!windows ? "#365A70" : "#232D3D");
             Lamp.Background = Paint(windows ? "#365A70" : "#232D3D");
@@ -113,6 +120,8 @@ namespace Victus
         void RefreshControls()
         {
             bool editing = !busy && !confirming;
+            Restart.Visibility = offerRestart && mayRestart && !windows && !ready && editing ? Visibility.Visible : Visibility.Collapsed;
+            Diagnostics.IsEnabled = !confirming;
             HP.IsEnabled = Lamp.IsEnabled = Check.IsEnabled = editing;
             Picker.IsEnabled = Modes.IsEnabled = Play.IsEnabled = !confirming && !busy;
             Apply.IsEnabled = ready && editing && IsActive && !frames.IsEnabled;
@@ -143,6 +152,19 @@ namespace Victus
         {
             var cause = ex.GetBaseException();
             var problem = cause as Problem;
+            if (!windows && mayRestart && (cause is UnauthorizedAccessException ||
+                (problem != null && problem.Code == Error.Failure &&
+                problem.Message.StartsWith("HP SDK error in ", StringComparison.Ordinal))))
+            {
+                offerRestart = true;
+                State(false, "HP access", "HP request failed. The reference Victus required administrator access.");
+                return;
+            }
+            if (windows && cause is UnauthorizedAccessException)
+            {
+                State(false, "Access denied", "Windows denied the request. Check device access and lighting priority.");
+                return;
+            }
             State(false, "Check needed", cause is OperationCanceledException ? "Cancelled. Check the device again." :
                 problem == null ? cause.GetType().Name + " during device access." : problem.Message);
         }
@@ -151,28 +173,32 @@ namespace Victus
         {
             if (closed || session == null || !IsActive || busy || polling) return;
             var current = session;
+            if (!ForegroundActive) { State(false, "Paused", "Focus this window to check access."); ShowLive(); return; }
+            int before = eventsSeen;
             polling = true;
             try
             {
                 var result = await Task.Run(() => !current.Connected ? -1 : !current.Enabled ? -2 : current.Available ? 1 : 0);
-                if (closed || session != current || !IsActive) return;
-                if (result == -1) { monitor.Stop(); session = null; }
+                if (closed || session != current || !ForegroundActive || before != eventsSeen) return;
+                TrackAccess(result == 1);
+                if (result == -1) ForgetSession();
                 State(result == 1, result == 1 ? "Available" : result == -2 ? "Disabled" : result == 0 ? "Unavailable" : "Disconnected",
                     result == 1 ? "OMEN 0461:0001   /   4 logical lamps   /   Access granted" :
-                    result == 0 ? "Windows has not granted access. Check foreground priority, then disconnect and reconnect." :
+                    result == 0 ? "Access withheld. Check foreground priority and expand diagnostics below. Admin rights do not grant control." :
                     result == -2 ? "Check Windows Dynamic Lighting settings." : "Reconnect the OMEN device.");
             }
             catch (Exception ex)
             {
                 if (closed || session != current) return;
-                monitor.Stop(); session = null; ShowError(ex);
+                ForgetSession(); ShowError(ex);
             }
             finally { polling = false; }
         }
 
         async void Execute(bool write)
         {
-            if (busy || closed || (windows && !IsActive)) return;
+            if (busy || closed || ((write || windows) && !ForegroundActive)) return;
+            offerRestart = false;
             busy = true;
             var color = pending;
             var current = session;
@@ -190,8 +216,10 @@ namespace Victus
                     {
                         var opened = await WindowsLighting.ConnectAsync(token);
                         token.ThrowIfCancellationRequested();
-                        session = opened;
-                        monitor.Start();
+                        timing = await Task.Run(() => opened.Timing());
+                        token.ThrowIfCancellationRequested();
+                        if (!ForegroundActive) throw new OperationCanceledException();
+                        WatchSession(opened);
                     }
                 }
                 else
@@ -209,10 +237,12 @@ namespace Victus
             }
             catch (Exception ex)
             {
-                if (windows) { session = null; monitor.Stop(); }
+                if (windows) ForgetSession();
                 ShowError(ex);
                 Notice.Text = write ? "Check the keyboard before trying again. No automatic retry." :
-                    "Check device permissions and availability.";
+                    windows ? "No fallback or automatic retry. Check diagnostics below." :
+                    offerRestart ? "Restart prompts for UAC. No color request is carried over." :
+                    "Check OMEN installation and device permissions.";
             }
             finally
             {

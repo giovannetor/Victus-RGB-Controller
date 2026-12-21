@@ -40,7 +40,7 @@ namespace Victus
             var array = await Task.Run(() => Finish(call, operation)).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             if (array == null) throw new Problem(Error.Refused, "Windows denied access.");
-            return new LampSession(lamp, array);
+            return new LampSession(lamp, array, id);
         }
     }
 
@@ -50,8 +50,12 @@ namespace Victus
         readonly object array;
         readonly MethodInfo setter, fromArgb;
 
-        internal LampSession(Type lamp, object array)
+        readonly string deviceId;
+        public string ContextReport() { return WindowsLighting.ControllerReport(deviceId); }
+
+        internal LampSession(Type lamp, object array, string deviceId = null)
         {
+            this.deviceId = deviceId;
             this.lamp = lamp;
             this.array = array;
             if (!WindowsLighting.ReferenceArray(true, Convert.ToInt32(Read("HardwareVendorId")),
@@ -71,6 +75,49 @@ namespace Victus
             var property = lamp.GetProperty(name);
             if (property == null) throw new Problem(Error.Unsupported, "Missing LampArray property " + name);
             return property.GetValue(array);
+        }
+
+        object subscription;
+        public bool Watching { get { return subscription != null; } }
+        public event Action AvailabilityChanged;
+
+        void OnAvailability(object sender, object args)
+        {
+            var handler = AvailabilityChanged;
+            if (handler != null) handler();
+        }
+
+        // WinRT event accessors use a registration token. Keep polling if the projection
+        // does not expose a compatible accessor on a particular Windows build.
+        public void Watch()
+        {
+            if (Watching) return;
+            try
+            {
+                var add = lamp.GetMethod("add_AvailabilityChanged");
+                var remove = lamp.GetMethod("remove_AvailabilityChanged");
+                if (add == null || remove == null) return;
+                var callback = Delegate.CreateDelegate(add.GetParameters()[0].ParameterType,
+                    this, GetType().GetMethod("OnAvailability", BindingFlags.Instance | BindingFlags.NonPublic));
+                subscription = add.Invoke(array, new object[] { callback });
+            }
+            catch (Exception) { subscription = null; }
+        }
+
+        public void Unwatch()
+        {
+            AvailabilityChanged = null;
+            if (!Watching) return;
+            try { lamp.GetMethod("remove_AvailabilityChanged").Invoke(array, new[] { subscription }); }
+            catch (Exception) { /* A removed device may no longer accept event calls. */ }
+            finally { subscription = null; }
+        }
+
+        public string Timing()
+        {
+            return "OMEN 0461:0001 | 4 logical lamps | minimum interval: " +
+                ((TimeSpan)Read("MinUpdateInterval")).TotalMilliseconds.ToString("0.####",
+                    System.Globalization.CultureInfo.InvariantCulture) + " ms (reported)";
         }
 
         public bool Connected { get { return (bool)Read("IsConnected"); } }

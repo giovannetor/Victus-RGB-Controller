@@ -39,7 +39,7 @@
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="26,19,26,22">
    <DockPanel Margin="0,0,0,16">
-    <TextBlock DockPanel.Dock="Right" Text="DESKTOP    /    0.3.0" Foreground="#95A6BF" VerticalAlignment="Center" FontWeight="SemiBold"/>
+    <TextBlock DockPanel.Dock="Right" Text="DESKTOP    /    0.3.1" Foreground="#95A6BF" VerticalAlignment="Center" FontWeight="SemiBold"/>
     <Path Data="M0,0 H10 L19,17 L28,0 H38 L19,34 Z" Fill="#73E3D2" VerticalAlignment="Center" Margin="0,0,12,0"/>
     <TextBlock Text="Victus RGB Controller" FontSize="24" FontWeight="SemiBold"/>
    </DockPanel>
@@ -109,10 +109,22 @@
         <TextBox x:Name="Word" AutomationProperties.Name="Type YES" MaxLength="3" Padding="6" VerticalContentAlignment="Center" FontSize="15"/>
        </DockPanel>
       </Grid>
-      <TextBlock Style="{StaticResource Note}" Margin="0,11,0,0" Foreground="#D8E3F8" x:Name="Notice" MinHeight="40"/>
+      <TextBlock Style="{StaticResource Note}" Margin="0,11,0,0" Foreground="#D8E3F8" x:Name="Notice" MinHeight="36"/>
+      <Button x:Name="Restart" Content="Restart as administrator for HP" Visibility="Collapsed" Margin="0,6,0,0"/>
      </StackPanel>
     </Border>
    </Grid>
+   <Expander x:Name="Diagnostics" Header="Windows lighting diagnostics" Margin="0,10,0,0" Foreground="#DAE8FF" FontSize="14">
+    <Border Style="{StaticResource Card}" Margin="0,7,0,0">
+     <StackPanel>
+      <DockPanel>
+       <Button DockPanel.Dock="Right" x:Name="RefreshReport" Content="Refresh" Margin="12,0,0,0"/>
+       <TextBlock x:Name="Live" Style="{StaticResource Note}" Foreground="#74E5D2"/>
+      </DockPanel>
+      <TextBlock x:Name="Snapshot" Style="{StaticResource Note}" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Border>
+   </Expander>
    <TextBlock Margin="2,13,0,0" Style="{StaticResource Note}" Text="Physical animations are locked. Static commands require confirmation. Press Esc to stop or cancel."/>
   </StackPanel>
  </ScrollViewer>

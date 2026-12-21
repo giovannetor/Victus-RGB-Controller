@@ -2,7 +2,7 @@
 
 Experimental Windows x64 controller for HP Victus keyboard lighting. Independent project, unaffiliated with HP. MIT covers original code only. Install OMEN Light Studio separately. No HP libraries are distributed.
 
-**0.3 adds a WPF desktop app, HP static control and an experimental manual LampArray test. GUI physical acceptance is pending.** The owner confirmed diagnostics and red and blue on the reference laptop. Earlier experiments verified static colors on a Victus 15-fa2xxx (BM1M3EA#ABZ) running Windows 11. The CLI currently accepts only the reviewed Light Studio 1.0.72.0 DLL and OneZoneWithNumpad. Local read-only testing reached the SDK but encountered access denied. Windows 10 and other models remain unverified.
+**0.3.1 adds HP restart and Windows controller diagnostics.** The owner confirmed static color control in the 0.3 GUI with administrator privileges. LampArray remained unavailable with both privilege levels. The owner confirmed diagnostics and red and blue on the reference laptop. Earlier experiments verified static colors on a Victus 15-fa2xxx (BM1M3EA#ABZ) running Windows 11. The CLI currently accepts only the reviewed Light Studio 1.0.72.0 DLL and OneZoneWithNumpad. Local read-only testing reached the SDK but encountered access denied. Windows 10 and other models remain unverified.
 
 ## Build and test
 
@@ -19,13 +19,15 @@ $cli = '.\Cli\bin\Release\Victus.Cli.exe'
 
 Use Debug in place of Release for debug builds. The standalone tests use synthetic files and backends. An injected IOException exercises the error path. Check the final test count and exit code. No dotnet SDK or external test runner is required.
 
-## Desktop app 0.3
+## Desktop app 0.3.1
 
 After building, run:
 
 ```powershell
 .\Desktop\bin\Release\Victus.Desktop.exe
 ```
+
+For a failed HP support query on the reference machine, the portable build offers **Restart as administrator for HP**. Elevation does not resolve LampArray access. See [diagnostics and the unsigned MSIX experiment](docs/CONTROLLER_0.3.1.md).
 
 Choose a static color and play a screen-only preview. For the Windows test, choose **LampArray · Test** and **Connect** with the window active. Wait for **Available**. Read the [manual test and recovery steps](docs/DESKTOP_0.3.md) before sending a color. Both physical paths require typing YES and clicking Send once. No animation reaches hardware.
 

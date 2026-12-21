@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.3.0 (manual GUI acceptance pending)
+## 0.3.1
+- Added user-initiated HP administrator restart and clearer error handling.
+- Added foreground checks, availability events, package identity and controller diagnostics.
+- Built and inspected an unsigned MSIX lab package without deployment.
+
+## 0.3.0 (HP GUI accepted, LampArray pending)
+- Owner confirmed physical HP color control as administrator. LampArray remained unavailable in both modes.
 - Added WPF color selection, keyboard illustration, four bounded mock previews and stop controls.
 - Added HP SDK diagnostics and confirmed static requests plus a separately selected manual Windows LampArray test.
 - Shared the physical lock and cooldown between GUI backends and CLI. Added cancellation and mock coverage plus offline WPF CI.

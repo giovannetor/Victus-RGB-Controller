@@ -13,3 +13,6 @@ Keep advanced diagnostics separate from physical writes. Never probe a real Lamp
 
 ## 0.3 maintenance
 Run the desktop executable with --smoke for offline UI verification. Keep CI hardware-free. Never drive Send once automatically. Keep the foreground and target checks, typed confirmation, shared controller safeguards and independent mock preview.
+
+## 0.3.1 maintenance
+Keep elevation explicit and HP-specific. Do not replay actions after restart. Keep signing and deployment separate from the offline lab build. Never register ambient providers, alter priorities or change trust automatically.

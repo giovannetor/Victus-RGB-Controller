@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+ xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+ IgnorableNamespaces="uap uap3 rescap">
+  <Identity Name="VictusRGB.ControllerLab" Publisher="CN=Victus RGB Packaging Lab" Version="0.3.1.0" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>Victus RGB Controller Lab</DisplayName>
+    <PublisherDisplayName>Victus RGB Controller contributors</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22631.0" MaxVersionTested="10.0.26100.0"/>
+  </Dependencies>
+  <Resources><Resource Language="en-us"/></Resources>
+  <Applications>
+    <Application Id="VictusDesktop" Executable="Victus.Desktop.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Victus RGB Controller Lab" Description="Experimental foreground lighting diagnostics"
+       BackgroundColor="#0C1018" Square150x150Logo="Assets\Tile.png" Square44x44Logo="Assets\Icon.png"/>
+      <Extensions>
+        <uap3:Extension Category="windows.appExtension">
+          <uap3:AppExtension Name="com.microsoft.windows.lighting" Id="VictusLighting" PublicFolder="Public" DisplayName="Victus RGB Controller Lab"/>
+        </uap3:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities>
+</Package>

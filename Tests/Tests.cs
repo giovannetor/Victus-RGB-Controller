@@ -121,6 +121,19 @@ static class Tests
         public bool IsConnected { get; set; }
         public bool IsAvailable { get; set; }
         public int Calls;
+        public Action<object, object> Handler;
+        public int add_AvailabilityChanged(Action<object, object> callback)
+        {
+            if (Handler != null) throw new Exception("duplicate registration");
+            Handler = callback;
+            return 7;
+        }
+
+        public void remove_AvailabilityChanged(int token)
+        {
+            if (token == 7) Handler = null;
+        }
+        public TimeSpan MinUpdateInterval { get { return TimeSpan.FromMilliseconds(1); } }
         public StubColor Last;
         public void SetColor(StubColor color) { Calls++; Last = color; }
     }
@@ -129,6 +142,26 @@ static class Tests
     {
         var device = new StubArray { IsEnabled = true, IsConnected = true, IsAvailable = true };
         var session = new LampSession(typeof(StubArray), device);
+        Test("priority redaction", () => {
+            Check(WindowsLighting.Provider("private-name", "our-family") == "Other");
+            Check(WindowsLighting.Provider(null, null) == "Unknown");
+            Check(WindowsLighting.Provider("WindowsLighting", "") == "Windows");
+            Check(WindowsLighting.Provider("AD2F1837.OMENLightStudio_v10z8vjag6ke6", "") == "OMEN");
+            Check(WindowsLighting.Provider("our-family", "our-family") == "This app");
+        });
+        Test("notification lifetime and no writes", () => {
+            int changes = 0;
+            session.AvailabilityChanged += () => changes++;
+            session.Watch();
+            session.Watch();
+            Check(session.Watching && device.Handler != null);
+            device.Handler(device, null);
+            Check(changes == 1 && device.Calls == 0);
+            session.Unwatch();
+            session.Unwatch();
+            Check(!session.Watching && device.Handler == null);
+        });
+        Test("reported timing only", () => Check(session.Timing().Contains("1 ms (reported)") && device.Calls == 0));
         Test("lamp adapter opens without writing", () => Check(session.Ready && device.Calls == 0));
         Test("opaque RGB in one setter call", () => {
             session.Send(Color.FromArgb(11, 42, 203));

@@ -47,3 +47,6 @@ The [driver and priority study](OMEN_PRIORITY_STUDY.md) found foreground availab
 
 ## 0.3 WPF
 Desktop references Core, Hp and Windows. The CLI shares the Windows diagnostics assembly. The GUI selects either the guarded HP SDK or the restricted LampSession adapter. Previews remain sealed to MockLighting. See [desktop acceptance and evidence](DESKTOP_0.3.md).
+
+## 0.3.1
+The owner confirmed the elevated HP SDK GUI path in 0.3. See [controller diagnostics and registration evidence](CONTROLLER_0.3.1.md) for foreground checks, provider visibility and the unsigned MSIX packaging experiment.
