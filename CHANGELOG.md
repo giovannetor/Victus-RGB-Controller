@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+- Added Windows LampArray enumeration, optional availability sampling and review of native HP package hashes.
+- Recorded the OMEN virtual HID path and unavailable reference array. Physical animation remains disabled.
+- Passed 73 hardware-free tests locally in each x64 configuration.
+
 ## 0.2.0
 - Added one-cycle rainbow, breathing, pulse and fade CLI previews with mock output and cancellation.
 - Added deterministic clock tests and CLI isolation coverage. Both local x64 configurations passed 53 tests.

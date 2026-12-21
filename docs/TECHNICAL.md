@@ -38,3 +38,6 @@ Core/Animation.cs samples a single finite timeline from elapsed milliseconds. Ra
 Preview accepts only the sealed MockLighting backend and an elapsed-time function. It drops duplicate RGB values, skips missed samples, stops on cancellation or rejection, and never queues retries. The CLI returns through PreviewConsole before SDK discovery or static controller setup. It samples a Stopwatch approximately every 50 ms for screen rendering only. The first and last samples use the endpoints. Slow terminals can skip intermediate frames. No preview timing is a hardware recommendation.
 
 Fake-clock tests cover all effects, skipped time, duplicate suppression and stop behavior. A CLI integration test supplies an SDK factory that fails if called. The physical static controller and HP adapter are unchanged.
+
+## 0.2.1 diagnostics
+See the [static OMEN review](OMEN_RUNTIME_REVIEW.md) and [Windows observations](DIAGNOSTICS_0.2.1.md). Advanced commands exit before the ordinary HP controller opens. WindowsLighting resolves WinRT through .NET Framework reflection with an eight-second wait per async request. NativeReview reads package files without loading native code. Automated tests use synthetic files, fake sampling and parser checks. The OS and vendor observations are separate local checks.

@@ -45,6 +45,63 @@ static class Tests
         throw new Exception("Expected " + error);
     }
 
+    static void TestDiagnostics(string root)
+    {
+        Func<string, Options> parse = text => Options.Parse(text.Split(' '));
+        Test("passive windows", () => {
+            var o = parse("diagnose windows");
+            Check(o.Diagnostic == "windows" && !o.Probe && !o.Color.HasValue);
+        });
+        Test("explicit probe", () => Check(parse("diagnose windows --probe").Probe));
+        Test("native metadata", () => Check(parse("diagnose native").Diagnostic == "native"));
+        Test("legacy diagnose", () => Check(parse("diagnose --mock").Diagnostic == null));
+        foreach (var bad in new[] { "diagnose native --probe", "diagnose native --sdk path",
+            "diagnose windows --mock", "diagnose windows --probe extra", "diagnose --probe", "info native" })
+            Test("reject " + bad, () => Expect(Error.Usage, () => parse(bad)));
+        Test("zero interfaces", () => Expect(Error.Missing, () => WindowsLighting.CheckCount(0, true)));
+        Test("multiple interfaces", () => {
+            WindowsLighting.CheckCount(2, false);
+            Expect(Error.Ambiguous, () => WindowsLighting.CheckCount(2, true));
+        });
+        Test("redaction", () => {
+            Check(WindowsLighting.Model(@"HID#VID_1234&PID_ABCD#private") == "1234:ABCD");
+            Check(WindowsLighting.Model(@"HID#private") == "unknown");
+        });
+        Test("model requires OMEN virtual ancestry", () => {
+            Check(WindowsLighting.RoutingHint(false, "0461:0001") == "unknown");
+            Check(WindowsLighting.RoutingHint(true, "0461:0001") == "FourZoneKb");
+            Check(WindowsLighting.RoutingHint(true, "0461:0003") == "FourZoneAniKb");
+            Check(WindowsLighting.RoutingHint(true, "0000:0001") == "unknown");
+        });
+        Test("availability transitions", () => {
+            int calls = 0, waits = 0;
+            string summary = "";
+            WindowsLighting.Observe(() => ++calls >= 4 && calls <= 8, () => waits++, s => summary = s);
+            Check(calls == 13 && waits == 12 && summary == "Samples=13 Changes=2 FinalAvailable=False");
+        });
+        Test("availability stable", () => {
+            string summary = "";
+            WindowsLighting.Observe(() => true, () => {}, s => summary = s);
+            Check(summary == "Samples=13 Changes=0 FinalAvailable=True");
+        });
+        Test("missing package", () => Expect(Error.Missing, () => NativeReview.Report(new string[0], s => {})));
+        Test("ambiguous package", () => Expect(Error.Ambiguous, () =>
+            NativeReview.Report(new[] { root, root }, s => {})));
+        string fixture = Path.Combine(root, "fixture");
+        string ui = Path.Combine(fixture, "LightStudio-ui");
+        Directory.CreateDirectory(ui);
+        Test("missing native files", () => Expect(Error.Missing, () =>
+            NativeReview.Report(new[] { fixture }, s => {})));
+        foreach (string file in new[] { "OmenLightingSDK.dll", "OmenFourZoneLighting.dll",
+            "LightStudioHelper.exe", "Aurora.dll", "CommonLib.dll" })
+            File.WriteAllText(Path.Combine(ui, file), "synthetic");
+        Test("unknown DLL never trusted", () => {
+            string report = "";
+            Expect(Error.InvalidSdk, () => NativeReview.Report(new[] { fixture }, s => report += s));
+            Check(!report.Contains(fixture) && !report.Contains("exports:") && report.Contains("unknown build"));
+        });
+    }
+
     static void TestEffects()
     {
         Func<string, Animation> parse = s => Options.Parse(("preview " + s).Split(' ')).Animation;
@@ -130,6 +187,7 @@ static class Tests
             Omen.OmenFourZoneLighting.Stub.Fail = true;
             Test("vendor exception text", () => Expect(Error.Failure, () => adapter.Query()));
             TestEffects();
+            TestDiagnostics(root);
             var roots = new[] { root };
             Test("missing package", () => Expect(Error.Missing, () => Discovery.Select(roots, null)));
             Test("missing override", () => Expect(Error.Missing, () => Discovery.Open(dll)));

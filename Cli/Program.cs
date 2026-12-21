@@ -12,7 +12,10 @@ namespace Victus
         public bool Mock;
         public Color? Color;
         public Animation Animation;
+        public string Diagnostic;
+        public bool Probe;
         public const string Usage = "Victus.Cli help | info | diagnose | set R G B  [--mock | --sdk DLL_PATH]\n" +
+            "Victus.Cli diagnose native | diagnose windows [--probe] (probe may affect lighting priority)\n" +
             "Victus.Cli preview rainbow [seconds]\n" +
             "Victus.Cli preview breathing|pulse R G B [seconds]\n" +
             "Victus.Cli preview fade R G B R G B [seconds]\n" +
@@ -69,8 +72,16 @@ namespace Victus
                     o.Mock = true;
                     o.Animation = ParseAnimation(args);
                     return o;
-                case "info":
-                case "diagnose": break;
+                case "info": break;
+                case "diagnose":
+                    if (args.Length > 1 && (args[1] == "native" || args[1] == "windows"))
+                    {
+                        o.Diagnostic = args[1];
+                        o.Probe = args.Length == 3 && args[2] == "--probe" && args[1] == "windows";
+                        if (args.Length != 2 && !o.Probe) throw Invalid();
+                        return o;
+                    }
+                    break;
                 case "set":
                     if (args.Length < 4) throw Invalid();
                     o.Color = ParseColor(args, 1);
@@ -104,6 +115,12 @@ namespace Victus
                 var o = Options.Parse(args);
                 if (o.Command == "help") { Console.WriteLine(Options.Usage); return 0; }
                 if (o.Animation != null) return PreviewConsole.Play(o.Animation);
+                if (o.Diagnostic != null)
+                {
+                    if (o.Diagnostic == "native") NativeReview.Report(Discovery.Installed(), Console.WriteLine);
+                    else WindowsLighting.Report(o.Probe, Console.WriteLine);
+                    return 0;
+                }
                 string mode = o.Mock ? "Mock" : "HP";
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "VictusRGB");

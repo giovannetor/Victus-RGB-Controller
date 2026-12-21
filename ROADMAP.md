@@ -6,6 +6,7 @@ Each version requires tests, documented limitations and a changelog entry. Hardw
 |---|---|---|
 | 0.1 | SDK discovery, diagnostics, static CLI, fake backend | Windows build, mock tests, explicit red/blue physical test, clear unsupported-device errors |
 | 0.2 | Effect engine: rainbow, breathing, pulse, fade | deterministic fake-clock tests; live mode gated on documented persistence/endurance evidence and bounded owner-approved testing |
+| 0.2.1 | Windows Dynamic Lighting and native SDK diagnostics | Completed on reference Windows 11 installation, 73 mock tests per configuration. Live output still gated. |
 | 0.3 | WPF UI | responsive color picker, preview, diagnostics, stop control; no implicit writes |
 | 0.4 | Profiles and effect editor | versioned JSON, validation, atomic saves, import/export |
 | 0.5 | Tray and startup | opt-in startup, single instance, suspend/resume handling, no automatic live effects by default |

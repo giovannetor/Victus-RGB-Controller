@@ -7,3 +7,6 @@ Safety: no raw WMI/EC/firmware commands, no driver modifications, no continuous 
 
 ## 0.1 maintenance
 The owner accepted 0.1 including red and blue. Keep 0.2 previews mock-only under docs/ANIMATION_SAFETY.md. Run both x64 configurations and the standalone mock suite per README. Review any new HP binary offline before changing the digest. Preserve the interactive confirmation and never put physical commands in CI.
+
+## 0.2.1 maintenance
+Keep advanced diagnostics separate from physical writes. Never probe a real LampArray in CI. Preserve explicit --probe, reject ambiguous targets and avoid logging instance IDs. Refresh review fingerprints only after offline inspection.
