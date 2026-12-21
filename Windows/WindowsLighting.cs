@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 
 namespace Victus
 {
-    // Resolve WinRT only for explicitly selected diagnostics. No Windows SDK build dependency.
-    public static class WindowsLighting
+    // Resolve WinRT on demand. No Windows SDK build dependency.
+    public static partial class WindowsLighting
     {
         static Type RuntimeType(string group, string name)
         {
@@ -30,7 +30,11 @@ namespace Victus
 
         static object Complete(MethodInfo call, params object[] args)
         {
-            var operation = call.Invoke(null, args);
+            return Finish(call, call.Invoke(null, args));
+        }
+
+        static object Finish(MethodInfo call, object operation)
+        {
             var extensions = Type.GetType("System.WindowsRuntimeSystemExtensions, System.Runtime.WindowsRuntime, " +
                 "Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089", true);
             var convert = extensions.GetMethods().Single(m => m.Name == "AsTask" &&
@@ -107,6 +111,16 @@ namespace Victus
                 throw new Problem(Error.Ambiguous, "Probe requires a single LampArray. No device opened.");
         }
 
+        static object[] Enumerate(out Type lamp, out Type device, string selector = null)
+        {
+            lamp = RuntimeType("Lights", "LampArray");
+            device = RuntimeType("Enumeration", "DeviceInformation");
+            if (selector == null) selector = (string)lamp.GetMethod("GetDeviceSelector", Type.EmptyTypes).Invoke(null, null);
+            var find = device.GetMethod("FindAllAsync", new[] { typeof(string), typeof(IEnumerable<string>) });
+            return  ((IEnumerable)Complete(find, selector, new[] { "System.Devices.DeviceInstanceId" }))
+                .Cast<object>().ToArray();
+        }
+
         public static void Report(bool probe, Action<string> log)
         {
             log("Windows Dynamic Lighting. LiveEffects=disabled");
@@ -117,12 +131,8 @@ namespace Victus
                 log(name + " running=" + (processes.Length > 0));
                 foreach (var process in processes) process.Dispose();
             }
-            Type lamp = RuntimeType("Lights", "LampArray");
-            Type device = RuntimeType("Enumeration", "DeviceInformation");
-            var selector = (string)lamp.GetMethod("GetDeviceSelector", Type.EmptyTypes).Invoke(null, null);
-            var find = device.GetMethod("FindAllAsync", new[] { typeof(string), typeof(IEnumerable<string>) });
-            var devices = ((IEnumerable)Complete(find, selector, new[] { "System.Devices.DeviceInstanceId" }))
-                .Cast<object>().ToArray();
+            Type lamp, device;
+            var devices = Enumerate(out lamp, out device);
             log("Interfaces=" + devices.Length);
             foreach (object item in devices.Take(16))
                 log("InterfaceVID:PID=" + Model((string)device.GetProperty("Id").GetValue(item)));

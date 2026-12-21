@@ -22,6 +22,9 @@
     <ProjectReference Include="..\Hp\Hp.csproj">
       <Project>{85DF0081-566C-4D05-A400-37C7F09AF383}</Project><Name>Hp</Name>
     </ProjectReference>
+    <ProjectReference Include="..\Windows\Windows.csproj">
+      <Project>{85DF0084-566C-4D05-A400-37C7F09AF383}</Project><Name>Windows</Name>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

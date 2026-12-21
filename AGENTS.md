@@ -10,3 +10,6 @@ The owner accepted 0.1 including red and blue. Keep 0.2 previews mock-only under
 
 ## 0.2.1 maintenance
 Keep advanced diagnostics separate from physical writes. Never probe a real LampArray in CI. Preserve explicit --probe, reject ambiguous targets and avoid logging instance IDs. Refresh review fingerprints only after offline inspection.
+
+## 0.3 maintenance
+Run the desktop executable with --smoke for offline UI verification. Keep CI hardware-free. Never drive Send once automatically. Keep the foreground and target checks, typed confirmation, shared controller safeguards and independent mock preview.

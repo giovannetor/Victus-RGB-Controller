@@ -36,6 +36,12 @@ namespace Victus
         public bool Set(Color[] slots) { Calls++; Last = slots; return Result; }
     }
 
+    public interface ILampSession
+    {
+        bool Ready { get; }
+        void Send(Color color);
+    }
+
     public sealed class Controller
     {
         readonly string mutexName, state;
@@ -48,7 +54,53 @@ namespace Victus
             this.utcNow = utcNow;
         }
 
+        public static Controller Physical()
+        {
+            string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            return new Controller(@"Global\VictusRGB.HP", Path.Combine(root, "VictusRGB", "HP.state"),
+                () => DateTime.UtcNow);
+        }
+
         public void Run(Func<ILighting> open, Color? color, Action<HardwareInfo> report)
+        {
+            Run(open, color, report, CancellationToken.None);
+        }
+
+        public void Run(Func<ILighting> open, Color? color, Action<HardwareInfo> report, CancellationToken token)
+        {
+            Exclusive(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                var backend = open();
+                var info = backend.Query();
+                report(info);
+                if (!info.Compatible)
+                    throw new Problem(Error.Unsupported, "Requires lighting support and OneZoneWithNumpad.");
+                if (!color.HasValue) return;
+                var c = color.Value;
+                token.ThrowIfCancellationRequested();
+                Reserve(c);
+                token.ThrowIfCancellationRequested();
+                if (!backend.Set(new[] { c, c, c, c }))
+                    throw new Problem(Error.Refused, "SetZoneColors returned false.");
+            });
+        }
+
+        public void TestLamp(ILampSession lamp, Color color, CancellationToken token)
+        {
+            Exclusive(() =>
+            {
+                token.ThrowIfCancellationRequested();
+                if (!lamp.Ready) throw new Problem(Error.Refused, "LampArray unavailable.");
+                Reserve(color);
+                token.ThrowIfCancellationRequested();
+                if (!lamp.Ready) throw new Problem(Error.Refused, "LampArray access lost.");
+                token.ThrowIfCancellationRequested();
+                lamp.Send(color);
+            });
+        }
+
+        void Exclusive(Action action)
         {
             using (var mutex = new Mutex(false, mutexName))
             {
@@ -57,24 +109,12 @@ namespace Victus
                     if (!mutex.WaitOne(0)) throw new Problem(Error.Busy, "Another request is active.");
                 }
                 catch (AbandonedMutexException) { /* Ownership has transferred to us. */ }
-                try
-                {
-                    var backend = open();
-                    var info = backend.Query();
-                    report(info);
-                    if (!info.Compatible)
-                        throw new Problem(Error.Unsupported, "Requires lighting support and OneZoneWithNumpad.");
-                    if (!color.HasValue) return;
-                    var c = color.Value;
-                    Reserve(c);
-                    if (!backend.Set(new[] { c, c, c, c }))
-                        throw new Problem(Error.Refused, "SetZoneColors returned false.");
-                }
+                try { action(); }
                 finally { mutex.ReleaseMutex(); }
             }
         }
 
-        // Record attempts before calling HP, including failures with unknown device state.
+        // Record attempts before either physical backend, including failures with unknown device state.
         void Reserve(Color color)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(state));

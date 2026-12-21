@@ -124,7 +124,7 @@ namespace Victus
                 string mode = o.Mock ? "Mock" : "HP";
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "VictusRGB");
-                var controller = new Controller(@"Global\VictusRGB." + mode, Path.Combine(folder, mode + ".state"),
+                var controller = !o.Mock ? Controller.Physical() : new Controller(@"Global\VictusRGB." + mode, Path.Combine(folder, mode + ".state"),
                     () => DateTime.UtcNow);
                 Console.WriteLine("Backend={0}", mode);
                 if (!o.Mock && o.Color.HasValue)

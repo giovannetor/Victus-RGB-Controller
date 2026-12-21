@@ -44,3 +44,6 @@ See the [static OMEN review](OMEN_RUNTIME_REVIEW.md) and [Windows observations](
 
 ## Post-0.2.1 priority study
 The [driver and priority study](OMEN_PRIORITY_STUDY.md) found foreground availability in a separate GUI probe. The physical response and persistence questions remain open.
+
+## 0.3 WPF
+Desktop references Core, Hp and Windows. The CLI shares the Windows diagnostics assembly. The GUI selects either the guarded HP SDK or the restricted LampSession adapter. Previews remain sealed to MockLighting. See [desktop acceptance and evidence](DESKTOP_0.3.md).

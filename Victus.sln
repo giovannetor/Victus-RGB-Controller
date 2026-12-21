@@ -8,6 +8,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cli", "Cli\Cli.csproj", "{8
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{85DF0083-566C-4D05-A400-37C7F09AF383}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Windows", "Windows\Windows.csproj", "{85DF0084-566C-4D05-A400-37C7F09AF383}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Desktop", "Desktop\Desktop.csproj", "{85DF0085-566C-4D05-A400-37C7F09AF383}"
+EndProject
 Global
  GlobalSection(SolutionConfigurationPlatforms) = preSolution
   Debug|x64 = Debug|x64
@@ -30,5 +34,13 @@ Global
   {85DF0083-566C-4D05-A400-37C7F09AF383}.Debug|x64.Build.0 = Debug|x64
   {85DF0083-566C-4D05-A400-37C7F09AF383}.Release|x64.ActiveCfg = Release|x64
   {85DF0083-566C-4D05-A400-37C7F09AF383}.Release|x64.Build.0 = Release|x64
+  {85DF0084-566C-4D05-A400-37C7F09AF383}.Debug|x64.ActiveCfg = Debug|x64
+  {85DF0084-566C-4D05-A400-37C7F09AF383}.Debug|x64.Build.0 = Debug|x64
+  {85DF0084-566C-4D05-A400-37C7F09AF383}.Release|x64.ActiveCfg = Release|x64
+  {85DF0084-566C-4D05-A400-37C7F09AF383}.Release|x64.Build.0 = Release|x64
+  {85DF0085-566C-4D05-A400-37C7F09AF383}.Debug|x64.ActiveCfg = Debug|x64
+  {85DF0085-566C-4D05-A400-37C7F09AF383}.Debug|x64.Build.0 = Debug|x64
+  {85DF0085-566C-4D05-A400-37C7F09AF383}.Release|x64.ActiveCfg = Release|x64
+  {85DF0085-566C-4D05-A400-37C7F09AF383}.Release|x64.Build.0 = Release|x64
  EndGlobalSection
 EndGlobal

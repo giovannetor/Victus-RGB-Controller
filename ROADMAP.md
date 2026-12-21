@@ -7,7 +7,7 @@ Each version requires tests, documented limitations and a changelog entry. Hardw
 | 0.1 | SDK discovery, diagnostics, static CLI, fake backend | Windows build, mock tests, explicit red/blue physical test, clear unsupported-device errors |
 | 0.2 | Effect engine: rainbow, breathing, pulse, fade | deterministic fake-clock tests; live mode gated on documented persistence/endurance evidence and bounded owner-approved testing |
 | 0.2.1 | Windows Dynamic Lighting and native SDK diagnostics | Completed on reference Windows 11 installation, 73 mock tests per configuration. Live output still gated. |
-| 0.3 | WPF UI | responsive color picker, preview, diagnostics, stop control; no implicit writes |
+| 0.3 | WPF, HP static control, manual LampArray test | Implemented with mock previews and offline tests. Owner GUI hardware checks pending. |
 | 0.4 | Profiles and effect editor | versioned JSON, validation, atomic saves, import/export |
 | 0.5 | Tray and startup | opt-in startup, single instance, suspend/resume handling, no automatic live effects by default |
 | 0.6 | Audio sync | local audio analysis, explicit opt-in, no recordings, same safety gate |
@@ -18,3 +18,5 @@ Each version requires tests, documented limitations and a changelog entry. Hardw
 
 ## Current checkpoint
 0.1 implemented. Local Windows Debug and Release builds and 31 hardware-free tests passed in both configurations. Read-only HP diagnostics encountered access denied. The owner subsequently confirmed diagnostics and physical red/blue acceptance. 0.2 implemented all four mock previews with deterministic clock coverage. Both local x64 configurations passed 53 tests. Live mode remains blocked by [persistence and endurance questions](docs/ANIMATION_SAFETY.md).
+
+0.3 has a [desktop acceptance checklist](docs/DESKTOP_0.3.md). Profiles and persistent settings remain outside this version.

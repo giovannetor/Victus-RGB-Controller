@@ -102,6 +102,118 @@ static class Tests
         });
     }
 
+    public struct StubColor
+    {
+        public byte A, R, G, B;
+        public static StubColor FromArgb(byte a, byte r, byte g, byte b)
+        {
+            return new StubColor { A = a, R = r, G = g, B = b };
+        }
+    }
+
+    public sealed class StubArray
+    {
+        public int HardwareVendorId { get { return 0x461; } }
+        public int HardwareProductId { get { return 1; } }
+        public int LampCount { get { return 4; } }
+        public string LampArrayKind { get { return "Scene"; } }
+        public bool IsEnabled { get; set; }
+        public bool IsConnected { get; set; }
+        public bool IsAvailable { get; set; }
+        public int Calls;
+        public StubColor Last;
+        public void SetColor(StubColor color) { Calls++; Last = color; }
+    }
+
+    static void TestLampAdapter()
+    {
+        var device = new StubArray { IsEnabled = true, IsConnected = true, IsAvailable = true };
+        var session = new LampSession(typeof(StubArray), device);
+        Test("lamp adapter opens without writing", () => Check(session.Ready && device.Calls == 0));
+        Test("opaque RGB in one setter call", () => {
+            session.Send(Color.FromArgb(11, 42, 203));
+            Check(device.Calls == 1 && device.Last.A == 255 && device.Last.R == 11 &&
+                device.Last.G == 42 && device.Last.B == 203);
+        });
+        Test("last moment refusal", () => {
+            device.IsAvailable = false;
+            Expect(Error.Refused, () => session.Send(Color.Red));
+            device.IsAvailable = true;
+            device.IsConnected = false;
+            Expect(Error.Refused, () => session.Send(Color.Red));
+            device.IsConnected = true;
+            device.IsEnabled = false;
+            Expect(Error.Refused, () => session.Send(Color.Red));
+            Check(device.Calls == 1);
+        });
+    }
+
+    sealed class FakeLamp : ILampSession
+    {
+        public int Calls;
+        public Color Last;
+        public Func<bool> Access = () => true;
+        public bool Ready { get { return Access(); } }
+        public void Send(Color color) { Last = color; Calls++; }
+    }
+
+    static void TestDesktop(string root)
+    {
+        Test("strict OMEN target", () => {
+            Check(WindowsLighting.ReferenceArray(true, 0x461, 1, 4, "Scene"));
+            Check(!WindowsLighting.ReferenceArray(false, 0x461, 1, 4, "Scene"));
+            Check(!WindowsLighting.ReferenceArray(true, 0x461, 3, 4, "Scene"));
+            Check(!WindowsLighting.ReferenceArray(true, 0x461, 1, 3, "Scene"));
+            Check(!WindowsLighting.ReferenceArray(true, 0x461, 1, 4, "Keyboard"));
+            Check(!WindowsLighting.ReferenceArray(true, 0x1234, 1, 4, "Scene"));
+        });
+        var lamp = new FakeLamp();
+        var hp = new MockLighting();
+        DateTime clock = DateTime.UtcNow;
+        string state = Path.Combine(root, "shared");
+        var gate = new Controller(Guid.NewGuid().ToString("N"), state, () => clock);
+        Action send = () => gate.TestLamp(lamp, Color.Aqua, CancellationToken.None);
+        Test("cancel lamp", () => {
+            try { gate.TestLamp(lamp, Color.Aqua, new CancellationToken(true)); }
+            catch (OperationCanceledException) { Check(lamp.Calls == 0 && !File.Exists(state)); return; }
+            throw new Exception();
+        });
+        Test("cancel HP after query", () => {
+            var cts = new CancellationTokenSource();
+            try { gate.Run(() => hp, Color.Red, i => cts.Cancel(), cts.Token); }
+            catch (OperationCanceledException) { Check(hp.Calls == 0 && !File.Exists(state)); return; }
+            throw new Exception();
+        });
+        Test("unavailable lamp", () => {
+            lamp.Access = () => false;
+            Expect(Error.Refused, send);
+            Check(!File.Exists(state) && lamp.Calls == 0);
+        });
+        Test("lost access before send", () => {
+            int polls = 0;
+            lamp.Access = () => ++polls == 1;
+            Expect(Error.Refused, send);
+            Check(lamp.Calls == 0);
+        });
+        clock = clock.AddSeconds(31);
+        Test("single lamp request", () => {
+            lamp.Access = () => true;
+            send();
+            Check(lamp.Last == Color.Aqua && lamp.Calls == 1);
+            Expect(Error.Duplicate, send);
+            Check(lamp.Calls == 1);
+        });
+        Test("shared backend limits", () => {
+            Expect(Error.Duplicate, () => gate.Run(() => hp, Color.Aqua, i => {}));
+            Expect(Error.Busy, () => gate.Run(() => hp, Color.Red, i => {}));
+            Check(hp.Calls == 0);
+            clock = clock.AddSeconds(6);
+            gate.Run(() => hp, Color.Red, i => {});
+            Expect(Error.Busy, send);
+            Check(hp.Calls == 1 && lamp.Calls == 1);
+        });
+    }
+
     static void TestEffects()
     {
         Func<string, Animation> parse = s => Options.Parse(("preview " + s).Split(' ')).Animation;
@@ -186,6 +298,8 @@ static class Tests
             Test("reflection on stub", () => Check(adapter.Query().Compatible && adapter.Set(new Color[4])));
             Omen.OmenFourZoneLighting.Stub.Fail = true;
             Test("vendor exception text", () => Expect(Error.Failure, () => adapter.Query()));
+            TestLampAdapter();
+            TestDesktop(root);
             TestEffects();
             TestDiagnostics(root);
             var roots = new[] { root };

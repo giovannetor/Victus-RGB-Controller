@@ -47,3 +47,6 @@ For reproduction outside CI, use a temporary GUI executable with its own message
 - A future foreground UI can test availability after activation, subscribe to AvailabilityChanged and device removal, and stop output on loss of access. Keep the local preview independent. Never fall back to repeated SetZoneColors calls.
 - Before any physical trial, separately authorize a bounded test with an observed baseline and recovery plan. Do not equate reported access with physical acceptance. Keep the [animation safety criteria](ANIMATION_SAFETY.md) in force.
 - Background support would be a separate packaging and user-priority decision. This study neither implements 0.3 nor registers an ambient controller.
+
+## 0.3 follow-up
+A later repeat returned unavailable for all 24 active and 16 hidden samples. The positive observation above was session-specific. See the [desktop report](DESKTOP_0.3.md).

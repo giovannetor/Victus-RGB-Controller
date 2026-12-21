@@ -17,3 +17,9 @@ jobs:
       - run: msbuild Victus.sln /p:Platform=x64 /p:Configuration=${{ matrix.config }} /warnAsError
       - run: .\Tests\bin\${{ matrix.config }}\Victus.Tests.exe
       - run: .\Cli\bin\${{ matrix.config }}\Victus.Cli.exe diagnose --mock
+      - name: WPF offline smoke test
+        shell: pwsh
+        run: |
+          $app = Start-Process '.\Desktop\bin\${{ matrix.config }}\Victus.Desktop.exe' -ArgumentList '--smoke' -WindowStyle Hidden -PassThru
+          if (!$app.WaitForExit(30000)) { throw "Smoke test timed out" }
+          exit $app.ExitCode

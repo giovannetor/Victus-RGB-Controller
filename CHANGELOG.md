@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (manual GUI acceptance pending)
+- Added WPF color selection, keyboard illustration, four bounded mock previews and stop controls.
+- Added HP SDK diagnostics and confirmed static requests plus a separately selected manual Windows LampArray test.
+- Shared the physical lock and cooldown between GUI backends and CLI. Added cancellation and mock coverage plus offline WPF CI.
+- The local GUI session encountered an HP access error and unavailable Windows control. No automatic writes.
+
 ## 0.2.1
 - Added Windows LampArray enumeration, optional availability sampling and review of native HP package hashes.
 - Recorded the OMEN virtual HID path and unavailable reference array. Physical animation remains disabled.
