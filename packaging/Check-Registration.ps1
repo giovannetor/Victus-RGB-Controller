@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $name = 'VictusRGB.ControllerLab'
 $pkg = @(Get-AppxPackage -Name $name)
 if ($pkg.Count -eq 0) { Write-Output 'Package absent for this user.'; exit 3 }
-if ($pkg.Count -ne 1 -or $pkg[0].Version -ne '0.3.2.0') { throw 'Unexpected lab package version or count.' }
+if ($pkg.Count -ne 1 -or $pkg[0].Version -ne '0.3.2.1') { throw 'Unexpected lab package version or count.' }
 $p = $pkg[0]
 $manifest = Get-AppxPackageManifest -Package $p.PackageFullName
 $app = $manifest.Package.Applications.Application

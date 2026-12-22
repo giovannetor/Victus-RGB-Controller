@@ -13,7 +13,7 @@ $public = Join-Path $stage 'Public'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'AppxManifest.xml') -Destination $stage
 foreach ($file in 'Victus.Desktop.exe','Victus.Hp.dll','Victus.Core.dll','Victus.Windows.dll') {
     $source = Join-Path $DesktopOutput $file
-    if ([Reflection.AssemblyName]::GetAssemblyName($source).Version.ToString() -ne '0.3.2.0') { throw "Wrong version for $file" }
+    if ([Reflection.AssemblyName]::GetAssemblyName($source).Version.ToString() -ne '0.3.2.1') { throw "Wrong version for $file" }
     Copy-Item -LiteralPath $source -Destination $stage
 }
 'Experimental lighting extension. No public asset API.' | Set-Content -LiteralPath (Join-Path $public 'Readme.txt')

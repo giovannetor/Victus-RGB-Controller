@@ -95,7 +95,7 @@ namespace Victus
             };
             bool lab = !offline && !WindowsLighting.Portable;
             Switch(lab);
-            if (lab) Diagnostics.IsExpanded = true;
+            if (lab) Loaded += (s,e) => Diagnostics.IsExpanded = true;
             if (!offline && !lab) ContentRendered += OnFirstRender;
         }
 

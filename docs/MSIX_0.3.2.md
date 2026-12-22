@@ -1,6 +1,20 @@
 # 0.3.2 experimental MSIX deployment
 
-**Prepared and validated. Installation and the packaged LampArray comparison are pending.** The current user has no VictusRGB.ControllerLab package. No signing key, trust setting, service, developer option or controller priority was changed.
+**Registration passed. LampArray access remained unavailable.** Windows accepted the elevated unsigned deployment and its update. The current account showed package status Ok, a Start entry and a matching lighting extension in the Windows app extension catalog. Other accounts were not individually tested.
+
+## Installed trial on the reference laptop
+
+The initial 0.3.2.0 build registered successfully but crashed on activation. Expanding diagnostics in the constructor started an asynchronous report before WPF had established its dispatcher context. The continuation failed Dispatcher.VerifyAccess. Revision 0.3.2.1 defers expansion to Loaded. The installed app then launched normally from its activation ID. The offline smoke test skips live diagnostics, so repeat installed activation after changes to startup.
+
+| Observation | Result |
+| --- | --- |
+| Standard WPF process | Package identity present, OMEN and Victus extensions visible |
+| Global and device background orders | Both enabled, Windows > OMEN > Victus |
+| Foreground connection to OMEN 0461:0001 | Four logical lamps, reported 1 ms minimum interval, 0 ready samples out of the first 31 |
+| After switching away and returning | Still unavailable, zero availability transitions, one WinRT event |
+| Portable CLI after disconnect | 0/13 available, unchanged from before deployment. The portable process labels the third entry Other. |
+
+The app was disconnected without sending a color. No service, controller priority, developer or trust settings were changed. Registration alone did not resolve access in this configuration. The order cannot establish which process owns the device. A separate controlled trial could temporarily put Victus first with owner approval, repeat the read-only checks and restore the original order. Physical output and animation safety remain unverified.
 
 ## Build and identity
 

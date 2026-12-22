@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3.2
-- Added Windows 11 unsigned lab identity, packaged diagnostic startup and extension catalog verification. Installed trial pending.
+- Added Windows 11 unsigned lab identity, packaged diagnostic startup and extension catalog verification. Revision 0.3.2.1 fixes a WPF startup crash. Windows registered Victus third in both lists. Foreground access remained unavailable.
 
 ## 0.3.1
 - Added user-initiated HP administrator restart and clearer error handling.
