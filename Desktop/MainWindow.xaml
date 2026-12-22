@@ -39,7 +39,7 @@
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
   <StackPanel Margin="26,19,26,22">
    <DockPanel Margin="0,0,0,16">
-    <TextBlock DockPanel.Dock="Right" Text="DESKTOP    /    0.3.1" Foreground="#95A6BF" VerticalAlignment="Center" FontWeight="SemiBold"/>
+    <TextBlock DockPanel.Dock="Right" Text="DESKTOP    /    0.3.2" Foreground="#95A6BF" VerticalAlignment="Center" FontWeight="SemiBold"/>
     <Path Data="M0,0 H10 L19,17 L28,0 H38 L19,34 Z" Fill="#73E3D2" VerticalAlignment="Center" Margin="0,0,12,0"/>
     <TextBlock Text="Victus RGB Controller" FontSize="24" FontWeight="SemiBold"/>
    </DockPanel>

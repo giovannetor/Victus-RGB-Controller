@@ -50,3 +50,6 @@ Desktop references Core, Hp and Windows. The CLI shares the Windows diagnostics 
 
 ## 0.3.1
 The owner confirmed the elevated HP SDK GUI path in 0.3. See [controller diagnostics and registration evidence](CONTROLLER_0.3.1.md) for foreground checks, provider visibility and the unsigned MSIX packaging experiment.
+
+## 0.3.2
+See [deployment checks](MSIX_0.3.2.md) for experimental identity and pre-install measurements.

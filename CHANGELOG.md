@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.2
+- Added Windows 11 unsigned lab identity, packaged diagnostic startup and extension catalog verification. Installed trial pending.
+
 ## 0.3.1
 - Added user-initiated HP administrator restart and clearer error handling.
 - Added foreground checks, availability events, package identity and controller diagnostics.

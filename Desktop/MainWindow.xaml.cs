@@ -93,8 +93,10 @@ namespace Victus
                 ForgetSession();
                 frames.Stop();
             };
-            Switch(false);
-            if (!offline) ContentRendered += OnFirstRender;
+            bool lab = !offline && !WindowsLighting.Portable;
+            Switch(lab);
+            if (lab) Diagnostics.IsExpanded = true;
+            if (!offline && !lab) ContentRendered += OnFirstRender;
         }
 
         void OnFirstRender(object sender, EventArgs args)
